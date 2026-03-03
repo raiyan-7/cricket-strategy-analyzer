@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Ultimate - Cricket Strategy Analyzer</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --csk-yellow: #FDB913;
+            --csk-yellow-dim: #b8890b;
+            --csk-blue: #1E3A8A;
+            --dark-navy: #0B1120;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --error-red: #ef4444;
+            --success-green: #22c55e;
+            --mid-yellow: #fbbf24;
+            --danger-red: #f87171;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-navy);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(30, 58, 138, 0.4) 0%, transparent 50%),
+                radial-gradient(circle at 90% 80%, rgba(253, 185, 19, 0.15) 0%, transparent 50%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--white);
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Animated Background Particles */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--csk-yellow);
+            border-radius: 50%;
+            opacity: 0.2;
+            animation: floatUp linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 0.4; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 480px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.5),
+                0 0 30px rgba(253, 185, 19, 0.05),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            animation: slideIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(40px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .icon-container {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--csk-yellow), var(--csk-yellow-dim));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.2rem;
+            box-shadow: 0 0 30px rgba(253, 185, 19, 0.4);
+            animation: pulse 3s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 20px rgba(253, 185, 19, 0.4); }
+            50% { box-shadow: 0 0 40px rgba(253, 185, 19, 0.6); }
+            100% { box-shadow: 0 0 20px rgba(253, 185, 19, 0.4); }
+        }
+
+        .icon-container span {
+            font-size: 2.5rem;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2));
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: linear-gradient(to right, #ffffff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--csk-yellow);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            text-shadow: 0 0 15px rgba(253, 185, 19, 0.4);
+        }
+
+        /* Input Section */
+        .input-group {
+            position: relative;
+            margin-bottom: 1.8rem;
+        }
+
+        .input-wrapper {
+            position: relative;
+            border-radius: 12px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 16px 15px;
+            background: rgba(0, 0, 0, 0.25);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: var(--white);
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group label {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 1rem;
+            pointer-events: none;
+            transition: 0.3s ease;
+            background: transparent;
+            padding: 0 4px;
+        }
+
+        /* Floating Label Logic */
+        .input-group input:focus,
+        .input-group input:not(:placeholder-shown) {
+            border-color: var(--csk-yellow);
+            box-shadow: 0 0 15px rgba(253, 185, 19, 0.15);
+        }
+
+        .input-group input:focus + label,
+        .input-group input:not(:placeholder-shown) + label {
+            top: -10px;
+            left: 12px;
+            font-size: 0.75rem;
+            color: var(--csk-yellow);
+            background: var(--dark-navy);
+            font-weight: 600;
+        }
+
+        .helper-text {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+            margin-top: 6px;
+            margin-left: 6px;
+            display: block;
+        }
+
+        .error-msg {
+            color: var(--error-red);
+            font-size: 0.75rem;
+            margin-top: 6px;
+            margin-left: 6px;
+            display: none;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+
+        /* Buttons */
+        .btn-container {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--csk-yellow), #ffcf4b);
+            color: #041240;
+            box-shadow: 0 4px 15px rgba(253, 185, 19, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(253, 185, 19, 0.4);
+            color: #000;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: var(--white);
+            color: var(--white);
+        }
+
+        /* Result Section */
+        #result-section {
+            margin-top: 2.5rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: none;
+            opacity: 0;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(25px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .rrr-display {
+            font-size: 4rem;
+            font-weight: 700;
+            line-height: 1;
+            background: linear-gradient(to bottom, #fff, var(--csk-yellow));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px rgba(253, 185, 19, 0.3));
+        }
+
+        .pressure-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+        }
+
+        .pressure-low { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid #4ade80; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2); }
+        .pressure-medium { background: rgba(251, 191, 36, 0.15); color: var(--mid-yellow); border: 1px solid var(--mid-yellow); box-shadow: 0 0 10px rgba(251, 191, 36, 0.2); }
+        .pressure-high { background: rgba(248, 113, 113, 0.15); color: var(--danger-red); border: 1px solid var(--danger-red); box-shadow: 0 0 10px rgba(248, 113, 113, 0.2); }
+
+        .strategy-box {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .strategy-title {
+            color: var(--csk-yellow);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+            display: block;
+            font-weight: 600;
+        }
+
+        .strategy-text {
+            font-size: 1.1rem;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* Probability Bar */
+        .probability-container {
+            margin-top: 1rem;
+        }
+            .prob-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.prob-title {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+}
+
+.prob-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--csk-yellow);
+}
+
+.progress-bar-bg {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--csk-yellow), #fff);
+    border-radius: 10px;
+    transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 0 10px var(--csk-yellow);
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+    .container { padding: 1.5rem; }
+    h1 { font-size: 1.4rem; }
+    .rrr-display { font-size: 3.5rem; }
+}
+    </style>
+</head>
+<body>
+
+    <!-- Background Particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <header>
+            <div class="icon-container">
+                <span>🏏</span>
+            </div>
+            <h1>Cricket Strategy Analyzer</h1>
+            <div class="subtitle">Thala Mode Activated</div>
+        </header>
+
+        <form id="analysis-form" novalidate>
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="number" id="runs" placeholder=" " required min="0">
+                    <label for="runs">Runs Required</label>
+                </div>
+                <div class="error-msg" id="error-runs">⚠️ Enter valid runs</div>
+            </div>
+
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="number" id="overs" placeholder=" " step="0.1" required min="0.1">
+                    <label for="overs">Overs Left</label>
+                </div>
+                <span class="helper-text">Example: 4.2 means 4 overs and 2 balls</span>
+                <div class="error-msg" id="error-overs">⚠️ Overs must be greater than 0</div>
+            </div>
+
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="number" id="wickets" placeholder=" " min="0" max="10" required>
+                    <label for="wickets">Wickets Left</label>
+                </div>
+                <div class="error-msg" id="error-wickets">⚠️ Enter valid wickets (0-10)</div>
+            </div>
+
+            <div class="btn-container">
+                <button type="button" class="btn btn-primary" id="analyze-btn">Analyze Strategy</button>
+                <button type="button" class="btn btn-secondary" id="reset-btn">Reset</button>
+            </div>
+        </form>
+
+        <div id="result-section">
+            <div class="result-header">
+                <div class="rrr-display" id="rrr-value">0.00</div>
+                <div class="rrr-label">Required Run Rate</div>
+                <div id="pressure-badge" class="pressure-badge pressure-medium">Pressure</div>
+            </div>
+
+            <div class="strategy-box">
+                <span class="strategy-title">Recommended Strategy</span>
+                <div class="strategy-text" id="strategy-text">Strategy will appear here</div>
+            </div>
+
+            <div class="probability-container">
+                <div class="prob-header">
+                    <span class="prob-title">Winning Probability</span>
+                    <span class="prob-value" id="prob-value">0%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="prob-bar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Background Particles Animation
+        const particlesContainer = document.getElementById('particles');
+        const particleCount = 20;
+
+        for (let i = 0; i < particleCount; i++) {
+            const particle = document.createElement('div');
+            particle.classList.add('particle');
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.animationDuration = (Math.random() * 3 + 5) + 's';
+            particle.style.animationDelay = (Math.random() * 5) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // 2. DOM Elements
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const form = document.getElementById('analysis-form');
+        const resultSection = document.getElementById('result-section');
+        
+        const runsInput = document.getElementById('runs');
+        const oversInput = document.getElementById('overs');
+        const wicketsInput = document.getElementById('wickets');
+        
+        const errorRuns = document.getElementById('error-runs');
+        const errorOvers = document.getElementById('error-overs');
+        const errorWickets = document.getElementById('error-wickets');
+        
+        const rrrValue = document.getElementById('rrr-value');
+        const pressureBadge = document.getElementById('pressure-badge');
+        const strategyText = document.getElementById('strategy-text');
+        const probValue = document.getElementById('prob-value');
+        const probBar = document.getElementById('prob-bar');
+
+        // 3. Validation Function
+        function validateInputs() {
+            let isValid = true;
+            
+            // Reset errors
+            errorRuns.style.display = 'none';
+            errorOvers.style.display = 'none';
+            errorWickets.style.display = 'none';
+            runsInput.parentElement.classList.remove('shake');
+            oversInput.parentElement.classList.remove('shake');
+            wicketsInput.parentElement.classList.remove('shake');
+            
+            // Validate Runs
+            const runs = parseFloat(runsInput.value);
+            if (isNaN(runs) || runs < 0) {
+                errorRuns.style.display = 'flex';
+                runsInput.parentElement.classList.add('shake');
+                isValid = false;
+            }
+            
+            // Validate Overs
+            const overs = parseFloat(oversInput.value);
+            if (isNaN(overs) || overs <= 0) {
+                errorOvers.style.display = 'flex';
+                oversInput.parentElement.classList.add('shake');
+                isValid = false;
+            }
+            
+            // Validate Wickets
+            const wickets = parseInt(wicketsInput.value);
+            if (isNaN(wickets) || wickets < 0 || wickets > 10) {
+                errorWickets.style.display = 'flex';
+                wicketsInput.parentElement.classList.add('shake');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+
+        // 4. Analysis Logic
+        function analyzeStrategy() {
+            if (!validateInputs()) return;
+            
+            const runs = parseFloat(runsInput.value);
+            const overs = parseFloat(oversInput.value);
+            const wickets = parseInt(wicketsInput.value);
+            
+            // Calculate RRR
+            const rrr = runs / overs;
+            rrrValue.textContent = rrr.toFixed(2);
+            
+            // Determine Pressure
+            let pressureLevel = '';
+            let pressureClass = '';
+            let strategy = '';
+            
+            if (rrr < 6) {
+                pressureLevel = 'Low Pressure';
+                pressureClass = 'pressure-low';
+                strategy = 'Rotate strike and build partnerships. Look for boundaries in the middle overs.';
+            } else if (rrr >= 6 && rrr <= 9) {
+                pressureLevel = 'Medium Pressure';
+                pressureClass = 'pressure-medium';
+                strategy = 'Balanced approach needed. Mix of rotation and boundary hitting.';
+            } else {
+                pressureLevel = 'High Pressure';
+                pressureClass = 'pressure-high';
+                strategy = 'Aggressive power hitting required. Target the bowlers immediately.';
+            }
+            
+            pressureBadge.textContent = pressureLevel;
+            pressureBadge.className = 'pressure-badge ' + pressureClass;
+            strategyText.textContent = strategy;
+            
+            // Calculate Probability
+            let probability = 40; // Default
+            
+            if (rrr < 7 && wickets > 5) {
+                probability = 75;
+            } else if (rrr >= 7 && rrr <= 9 && wickets > 3) {
+                probability = 55;
+            } else if (rrr > 10 && wickets < 4) {
+                probability = 25;
+            }
+            
+            // Animate Results
+            resultSection.style.display = 'block';
+            setTimeout(() => {
+                resultSection.style.opacity = '1';
+            }, 10);
+            
+            // Animate Probability Bar
+            probValue.textContent = probability + '%';
+            probBar.style.width = '0%';
+            setTimeout(() => {
+                probBar.style.width = probability + '%';
+            }, 100);
+        }
+
+        // 5. Reset Function
+        function resetForm() {
+            form.reset();
+            resultSection.style.display = 'none';
+            resultSection.style.opacity = '0';
+            errorRuns.style.display = 'none';
+            errorOvers.style.display = 'none';
+            errorWickets.style.display = 'none';
+            runsInput.parentElement.classList.remove('shake');
+            oversInput.parentElement.classList.remove('shake');
+            wicketsInput.parentElement.classList.remove('shake');
+            probBar.style.width = '0%';
+        }
+
+        // 6. Event Listeners
+        analyzeBtn.addEventListener('click', analyzeStrategy);
+        resetBtn.addEventListener('click', resetForm);
+        
+        // Remove shake class after animation
+        const shakeElements = document.querySelectorAll('.shake');
+        shakeElements.forEach(el => {
+            el.addEventListener('animationend', () => {
+                el.classList.remove('shake');
+            });
+        });
+    </script>
+</body>
+</html>
